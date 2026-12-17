@@ -1,14 +1,10 @@
-## docker-compose.yml
-
-version: '3.7'
-
 services:
   db:
     build:
       context: docker/postgres
     environment:
-      - POSTGRES_DB=${DBName}
-      - POSTGRES_USER=${DBUsername}
-      - POSTGRES_PASSWORD=${DBPassword}
+      POSTGRES_DB: ${DBName:-root}
+      POSTGRES_USER: ${DBUsername:-root}
+      POSTGRES_PASSWORD: ${DBPassword:?Set DBPassword in .env}
     ports:
-      - ${DBPort}:5432
+      - "${DBBindAddress:-127.0.0.1}:${DBPort:-15432}:5432"

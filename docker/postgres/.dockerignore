@@ -1,0 +1,4 @@
+*
+!Dockerfile
+!dvdrental.tar
+!restore_db.sh

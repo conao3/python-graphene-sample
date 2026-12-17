@@ -1,0 +1,2 @@
+graphene==3.4.3
+psycopg==3.3.10

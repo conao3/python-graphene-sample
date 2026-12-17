@@ -1,73 +1,54 @@
 # python-graphene-sample
 
-A sample project demonstrating [Graphene](https://graphene-python.org/) with PostgreSQL.
+A read-only [Graphene](https://graphene-python.org/) query example backed by
+PostgreSQL and the [DVD Rental sample database](https://www.postgresqltutorial.com/postgresql-sample-database/).
 
-## Overview
+![DVD Rental entity relationship diagram](./images/erd.png)
 
-This project provides a working example of building GraphQL APIs in Python using Graphene. It includes a Docker-based PostgreSQL setup with the [DVD Rental](https://www.postgresqltutorial.com/postgresql-sample-database/) sample database for testing and experimentation.
+## Try the sample
 
-### Database Schema
+Use Python 3.14, Docker with Compose, Make, curl, unzip, and PostgreSQL
+client libraries (libpq, for example `libpq5` on Ubuntu). The sample accepts the existing `DBAddress`,
+`DBPort`, `DBName`, `DBUsername`, and `DBPassword` environment variables.
 
-![ERD](./images/erd.png)
+1. Copy `.env.example` to `.env` and choose a local-only password.
+2. Download the sample archive and initialize the database:
 
-## Requirements
+   ```sh
+   make docker
+   docker compose up --build -d
+   ```
 
-- Docker and Docker Compose
-- Make
+   PostgreSQL listens on host loopback by default; `DBBindAddress` can
+   override that separately from `DBAddress` (the client host).
+   PostgreSQL restores the archive only when its data directory is empty.
+   A PostgreSQL 13 data directory must be backed up and migrated separately
+   before reusing it with PostgreSQL 17; the sample does not migrate it.
 
-## Getting Started
+3. Install the Python dependencies in a virtual environment, export the
+   corresponding `DB*` settings to your shell, and query films:
 
-### 1. Configure Environment
+   ```sh
+   python3 -m venv .venv
+   . .venv/bin/activate
+   python -m pip install -r requirements.txt
+   python sample.py --limit 3
+   ```
 
-Copy the example environment file and adjust values as needed:
+   The CLI prints JSON containing film IDs, titles, and release years. It
+   does not start a web server or change the database. When done, stop the
+   Compose services with `docker compose stop`.
 
-```bash
-cp .env.example .env
-```
+## Verify changes
 
-### 2. Start the Database
-
-Build and run the PostgreSQL container:
-
-```bash
-docker-compose up -d
-```
-
-The database will be available at `localhost:15432` with the credentials specified in your `.env` file.
-
-### 3. Verify Connection
-
-Connect to the database using your preferred PostgreSQL client:
-
-```bash
-psql -h localhost -p 15432 -U root -d root
-```
-
-## Project Structure
-
-```
-.
-├── docker/
-│   └── postgres/       # PostgreSQL Docker configuration
-├── images/
-│   └── erd.png         # Entity relationship diagram
-├── docker-compose.yml  # Docker Compose configuration
-├── Makefile            # Build automation
-└── .env.example        # Environment variable template
-```
-
-## Contributing
-
-Contributions are welcome. Feel free to open issues for bugs or feature requests, and submit pull requests for improvements.
+- `make check` runs shell syntax checks, ShellCheck, Python compilation, and
+  unit tests. PostgreSQL access is mocked.
+- `make smoke` creates a synthetic PostgreSQL archive and tests restoring it
+  into a freshly built image with a non-default database and role. It does
+  not download the DVD Rental archive, expose a database port, or touch an
+  existing database. Docker may pull the official PostgreSQL base image if
+  it is not already cached.
 
 ## License
 
-Apache License 2.0
-
-Copyright (c) Naoya Yamashita
-
-See [LICENSE](./LICENSE) for details.
-
-## Author
-
-[Naoya Yamashita](https://github.com/conao3)
+Apache License 2.0, © Naoya Yamashita. See [LICENSE](./LICENSE).
