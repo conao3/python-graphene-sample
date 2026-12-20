@@ -1,4 +1,4 @@
-# python-graphene-sample
+# graphene-sample
 
 A read-only [Graphene](https://graphene-python.org/) query example backed by
 PostgreSQL and the [DVD Rental sample database](https://www.postgresqltutorial.com/postgresql-sample-database/).
