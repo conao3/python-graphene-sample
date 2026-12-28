@@ -1,6 +1,6 @@
 # graphene-sample
 
-[./images/erd.png]
+![Erd](./images/erd.png)
 
 Exploring GraphQL schema design with Graphene is easier against a realistic relational schema than toy in-memory lists. `graphene-sample` is a read-only Graphene GraphQL query example backed by PostgreSQL 17 and the classic DVD Rental database.
 
